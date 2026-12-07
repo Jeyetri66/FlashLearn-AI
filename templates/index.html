@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashLearn AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav>
+  <div class="logo">FlashLearn AI</div>
+  <div class="nav-links">
+    <a href="/">Home</a><a href="/flashcards">My Flashcards</a>
+    <a href="/review">Due Reviews</a><a href="/progress">Progress</a>
+  </div>
+</nav>
+<main>
+  <section class="hero">
+    <p class="eyebrow">PERSONALIZED AI LEARNING</p>
+    <h1>Learn Smarter with <span>AI-Powered Flashcards</span></h1>
+    <p>Generate practice questions, understand every answer and build a consistent revision habit.</p>
+    <form method="POST" class="generator">
+      <input type="text" name="topic" placeholder="Enter a topic, e.g. Machine Learning"
+             value="{{ topic }}" maxlength="100" required>
+      <select name="question_count" aria-label="Number of questions">
+        {% for n in [5, 10, 15, 20] %}
+        <option value="{{ n }}" {% if question_count == n %}selected{% endif %}>{{ n }} questions</option>
+        {% endfor %}
+      </select>
+      <select name="difficulty" aria-label="Difficulty">
+        {% for level in ["Easy", "Medium", "Hard"] %}
+        <option value="{{ level }}" {% if difficulty == level %}selected{% endif %}>{{ level }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Generate MCQs</button>
+    </form>
+  </section>
+
+  {% if error %}<div class="notice error" role="alert">{{ error }}</div>{% endif %}
+
+  {% if flashcards %}
+  <section class="results">
+    <div class="section-heading">
+      <div><p class="eyebrow">YOUR PRACTICE SET</p><h2>{{ flashcards|length }} questions on {{ topic }}</h2></div>
+      <a class="text-link" href="/flashcards">View saved cards →</a>
+    </div>
+    <div class="flashcards-container">
+      {% for card in flashcards %}
+      <article class="flashcard" data-card-id="{{ card.id }}">
+        <div class="flashcard-header">
+          <span>Question {{ loop.index }}</span>
+          <span class="difficulty {{ card.difficulty|lower }}">{{ card.difficulty }}</span>
+        </div>
+        <div class="question">{{ card.question }}</div>
+        <div class="mcq-options">
+          {% for option in card.options %}
+          <label class="option"><input type="radio" name="answer-{{ card.id }}" value="{{ option }}"><span>{{ option }}</span></label>
+          {% endfor %}
+        </div>
+        <button type="button" class="submit-answer-btn">Check answer</button>
+        <div class="answer-result" hidden></div>
+        <div class="explanation" hidden><strong>Why?</strong><p>{{ card.explanation or "No explanation was provided for this question." }}</p></div>
+        <div class="card-actions">
+          <p>How well did you know this?</p>
+          <div class="confidence-choice">
+            <label><input type="radio" name="confidence-{{ card.id }}" value="1"> Low confidence</label>
+            <label><input type="radio" name="confidence-{{ card.id }}" value="2" checked> Medium</label>
+            <label><input type="radio" name="confidence-{{ card.id }}" value="3"> High</label>
+          </div>
+          <div class="rating-buttons">
+            {% for rating in ["Again", "Hard", "Good", "Easy"] %}
+            <button type="button" class="study-btn {{ rating|lower }}" data-result="{{ rating }}">{{ rating }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="features">
+    <article class="feature-card"><div class="feature-icon">✦</div><h3>AI Generated</h3><p>Create topic-based MCQs with explanations using Gemini.</p></article>
+    <article class="feature-card"><div class="feature-icon">◉</div><h3>Adaptive Practice</h3><p>Choose difficulty and use performance insights to guide revision.</p></article>
+    <article class="feature-card"><div class="feature-icon">▥</div><h3>Track Progress</h3><p>Review accuracy, confidence, response time and weak topics.</p></article>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

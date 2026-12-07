@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlashLearn AI - Flashcards</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<nav><div class="logo">FlashLearn AI</div><div class="nav-links">
+  <a href="/">Home</a><a href="/flashcards">My Flashcards</a><a href="/review">Due Reviews</a><a href="/progress">Progress</a>
+</div></nav>
+<main>
+  <section class="hero compact">
+    <p class="eyebrow">YOUR LEARNING LIBRARY</p>
+    <h1>{{ "Cards Due for Review" if review_mode else "My Saved Flashcards" }}</h1>
+    <p>{{ "Practice cards that are new or ready to review." if review_mode else "Search and revisit the questions you have generated." }}</p>
+    {% if review_mode %}<a class="text-link" href="/flashcards">View all saved cards →</a>{% else %}<a class="text-link" href="/review">Review cards due today →</a>{% endif %}
+  </section>
+  {% if flashcards %}
+  <section class="results">
+    <div class="flashcards-container">
+    {% for card in flashcards %}
+      <article class="flashcard">
+        <div class="flashcard-header"><span>{{ card.topic }}</span><span class="difficulty {{ card.difficulty|lower }}">{{ card.difficulty }}</span></div>
+        <div class="question">{{ card.question }}</div>
+        <ol class="saved-options">{% for option in card.options %}<li>{{ option }}</li>{% endfor %}</ol>
+        <details class="answer-details"><summary>Reveal answer and explanation</summary>
+          <p><strong>Answer:</strong> {{ card.correct_answer }}</p>
+          <p><strong>Explanation:</strong> {{ card.explanation or "No explanation available." }}</p>
+        </details>
+        {% if card.next_review %}<small>Next review: {{ card.next_review }}</small>{% endif %}
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <section class="empty-state"><h2>You're all caught up!</h2><p>{% if review_mode %}No cards are due right now. Generate more questions or come back later.{% else %}Generate your first set of MCQs to start your learning library.{% endif %}</p><a class="primary-link" href="/">Generate MCQs</a></section>
+  {% endif %}
+</main>
+</body></html>
